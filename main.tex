@@ -174,11 +174,6 @@ The statement of Tweedie Identity is as follows:
 
 Doob-$h$ transform is a technique used in probability theory and stochastic processes to condition a Markov process on a certain event, often related to hitting times or boundary conditions. While in this document we did not specifically use the $h$-transform, deriving terminal value-weighted path measure and evolutionary equation uses almost identical derivations. For completeness, we include the statement of the Doob-$h$ transform and its proof here. 
 
-\begin{theorem}[Doob-$h$ Transform] \label{thm:doob_h}
-\end{theorem}
-=======
-\section{Doob-$h$ Transform}
-
 \begin{theorem}[Doob-$h$ theorem]\label{thm:doob-h}
     Given a Markov stochastic process $X_t$ in a countable, discrete state space $S$, and ordered times $t < t+ \Delta < T$. Given a measurable set $A \subseteq S$, one defines
     \begin{equation}
@@ -303,9 +298,29 @@ We can define a \textit{normalized} terminal weight by setting
     \end{equation}
 \end{corollary}
 
+\section{Conditional Flow Matching}
 
+We reproduce the statement of conditional flow matching for completeness.
 
+\begin{theorem}
+    Given coupled samples  \( \left (X_0, X_1 \right ) \sim \mathbb{P}_{0,1} \) and a smooth continuous-time path \( X_t \) connecting the end points, the CFM theorem states that the conditional expectation 
+    \begin{equation}
+        u(x, t):= \mathbb{E} \left [ \dot{X}_t \mid X_t \right ] 
+    \end{equation} 
+    transports the probability measure of $X_0$ to $X_1$ through a deterministic flow system.
+\end{theorem}
 
+\begin{proof}
+    We prove the Liouville equation:
+    \begin{align}
+        \frac{\partial}{\partial t} p(x,t) ={}& - \frac{\partial}{\partial x} \left [ u(x,t) p(x,t) \right ], \\
+        p(x,0) ={}& \text{Law} \left ( X_0 \right ), \quad p(x,1) = \text{Law} \left ( X_1 \right ).
+    \end{align}
+    The proof is elementary: 
+    \begin{align}
+    ...    
+    \end{align}
+\end{proof}
 \bibliographystyle{unsrt}
 \bibliography{ref}
 
