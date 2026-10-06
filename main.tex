@@ -76,5 +76,54 @@ This is a research note which attempts to provide a unified perspective on gener
 
 \appendix
 \section{Tweedie Identity}
-\section{Doob-$h$ theorem}
+
+Tweedie Identity is a useful result in statistical estimation and inference and it tightly connects to Diffusion Models, due to the Gaussian nature of the noise involved. 
+
+The statement of Tweedie Identity is as follows:
+
+\begin{theorem} \label{thm:tweedie}
+    Let $X$ be a random variable with density function $p_X(x)$ and let $Y = X + Z$ where $Z \sim \mathcal{N}(0, \sigma^2)$ is independent Gaussian noise, i.e., $X \perp Z$. Then,
+    \begin{equation}
+        \mathbb{E} \left [X \vert Y \right ] = Y + \sigma^2 s_Y(Y),
+    \end{equation}
+    where $s_Y(Y) = \partial_Y \log p_Y(Y)$ is the score function of $Y$.
+\end{theorem}
+\begin{proof}
+    Consider the joint density of $(X,Y)$ as $p_{X,Y}(x,y)= p_X(x) \, p_{Y \vert x} \left ( y \vert x \right )$, then the conditional density 
+    \begin{equation}
+        p_{X \vert Y}(x \vert y) = \frac{p_{X,Y}(x,y)}{p_Y(y)} = \frac{p_X(x) \, p_{Y \vert X} \left ( y \vert x \right )}{ \int_{\mathbb{R}}p_X(x') \, p_{Y \vert X} \left ( y \vert x' \right )\, \dd x'}, 
+    \end{equation} 
+    and the conditional expectation can be written as
+    \begin{equation}
+        \mathbb{E} \left [X \vert y \right ] =  \frac{\int_{\mathbb{R}} x p_X(x) \, p_{Y \vert X} \left ( y \vert x \right )}{ \int_{\mathbb{R}}p_X(x') \, p_{Y \vert X} \left ( y \vert x' \right )\, \dd x'} \, \dd x.
+    \end{equation} 
+    Core to the proof is the identification of $x p_{Y\vert x} \left (y \vert x \right ) = \left ( x - y + y \right ) p_{Y\vert x} \left (y \vert x \right ) = \sigma^2 \partial_y p_{Y\vert x} \left (y \vert x \right ) + y p_{Y\vert x} \left (y \vert x \right )$. Substituting this into the integral:
+    \begin{align}
+        \mathbb{E} \left [X \vert y \right ] ={}&  \frac{\int_{\mathbb{R}} \left ( \sigma^2 \partial_y p_{Y\vert x} \left (y \vert x \right ) + y p_{Y\vert x} \left (y \vert x \right ) \right ) p_X(x) \, \dd x}{ \int_{\mathbb{R}}p_X(x') \, p_{Y \vert X} \left ( y \vert x' \right )\, \dd x'} \nonumber \\
+        ={}& \sigma^2 \frac{\partial_y \int_{\mathbb{R}} p_X(x) \, p_{Y\vert X} \left (y \vert x \right ) \, \dd x}{ \int_{\mathbb{R}}p_X(x') \, p_{Y \vert X} \left ( y \vert x' \right )\, \dd x'} + y =  \sigma^2 \partial_y \log p_Y(y) + y .
+    \end{align} 
+\end{proof}
+\begin{corollary}\label{thm:tweedie_z}
+    With the same setup as in Thm.~\ref{thm:tweedie},
+    \begin{equation}
+        \mathbb{E}\left[Z \vert Y \right] = - \sigma^2 s_Y(Y)
+    \end{equation}
+\end{corollary}
+\begin{proof}
+    \begin{equation}
+        y=\mathbb{E}\left[ X + Z \vert Y \right] = \mathbb{E} \left [ X \vert Y \right ] + \mathbb{E} \left [ Z \vert Y \right ], 
+    \end{equation}
+    thus 
+    \begin{equation}
+        \mathbb{E} \left [ Z \vert Y \right ] = y - \mathbb{E} \left [ X \vert Y \right ] = y - \left ( y + \sigma^2 s_Y(Y) \right ) = - \sigma^2 s_Y(Y).
+    \end{equation}
+\end{proof}
+
+\section{Doob-$h$ Transform}
+
+Doob-$h$ transform is a technique used in probability theory and stochastic processes to condition a Markov process on a certain event, often related to hitting times or boundary conditions. While in this document we did not specifically use the $h$-transform, deriving terminal value-weighted path measure and evolutionary equation uses almost identical derivations. For completeness, we include the statement of the Doob-$h$ transform and its proof here. 
+
+\begin{theorem}[Doob-$h$ Transform] \label{thm:doob_h}
+\end{theorem}
+
 \end{document}
