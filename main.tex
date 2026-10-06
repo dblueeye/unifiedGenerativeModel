@@ -61,7 +61,6 @@ Yen Ting Lin \thanks{Corresponding author: yentingl@lanl.gov} \\\\
 Los Alamos National Laboratory, Los Alamos, NM 87545, USA \\ % authorative LANL-only form
 }
 
-
 \begin{document}
 
 
@@ -74,7 +73,190 @@ This is a research note which attempts to provide a unified perspective on gener
 
 \section{Introduction and Background}\label{sec:intro}
 
+\subsection{Schr\"{o}dinger Bridges}
+\subsection{Path Integral and Denoising Diffusion Samplers}
+\subsection{Energy-reweighted Flow Matching}
+\subsection{Wasserstein Gradient Flow and Diffusion Models}
+\subsection{Adjoint-based sampling}
+
+\section{Equivalence of the theoretical foundations between methods}
+
+In this section, we compare the theoretical foundations of the different methods. We focus first on the following, simplified assumption:
+\begin{quotation}
+    Suppose we have already a set of samples from a distribution $\mu$; how do we learn a generative model and learn from the samples? 
+\end{quotation}
+Our goal is to show that underneath the seemingly different theoretical constructs of different generative models, there is a unified foundation. 
+
+Because we are assuming the simplified assumption that the actual samples from $\mu$ are provided, this section is less about the \textit{sampling problem} but more about the \textit{generative modeling}, although the distinctions between them is becoming more blurred nowadays.
+
+\subsection{Connection between Denoising Diffusion Models and Wasserstein Gradient Flow}
+
+The unification of Denoising Diffusion Models and Wasserstein Gradient Flow has been identified in our recent work \cite{vuong2025we,mcbride2026wassersteingradientflowsforwardonly}. In short, diffusion models \cite{hoDenoisingDiffusionProbabilistic2020,songScorebasedGenerativeModeling2021} uses the following Ornstein--Uhlenbeck (OU) process\footnote{We will restrict our attention to what was termed as the \textit{variance-preserving} (VP) implementation \cite{songScorebasedGenerativeModeling2021}.} to generate samples for training,
+\begin{equation}
+    \mathrm{d} X_t = - X_t \dd t + \sigma \dd W_t,
+\end{equation}
+where $\beta > 0$ is a parameter and $W_t$ is a standard Brownian motion. For simplicity, we consider the time-homogeneous OU. Time-inhomogenous OU, originated from the nonuniform noise schedule \cite{hoDenoisingDiffusionProbabilistic2020,songScorebasedGenerativeModeling2021} can be transformed into a time-homogeneous one \cite{santos2023usingornsteinuhlenbeckprocessunderstand}. The Fokker--Planck Equation governing the marginal probability density of the OU process is
+\begin{equation}
+    \frac{ \partial }{\partial t} p(t,x) = \frac{ \partial }{\partial x} \left[ x p(t,x) \right] + \frac{ \partial^2 }{\partial x^2} \left[ \sigma^2 p(t,x) \right],
+\end{equation} 
+which can be rearranged as a Liouville equation when \( \log p \left ( x, t \right ) \) is differentiable:
+\begin{equation}
+    \frac{ \partial }{\partial t} p(t,x) = \frac{ \partial }{\partial x} \left[ x p(t,x) + \sigma^2 \frac{ \partial }{\partial x} \log p(t,x) \right].
+\end{equation}
+The above Liouville equation suggests that a flow system,
+\begin{equation}
+    \frac{\dd}{\dd t} x(t) = - x(t) - s \left (t, x(t) \right ), \\
+\end{equation}
+where $s$ is the score function 
+\begin{equation}
+    s \left (t, x(t) \right ) : = \sigma^2 \frac{ \partial }{\partial x} \log p(t,x(t)),
+\end{equation}
+generates the same marginal probability densities at any time $t \ge 0$. This flow picture is the foundation of the so-called \textit{probability flow} \cite{songScorebasedGenerativeModeling2021}. It also underpins the recent reinterpretation of treating diffusion models as a Kullback-Leibler divergence-induced Wasserstein gradient flow \cite{vuong2025we,mcbride2026wassersteingradientflowsforwardonly}, unifying the continuous-time normalizng flow and diffusion models.  
+
+\subsection{Connection between Conditional Flow-Matching and Wasserstein Gradient Flow}
+In the case of Continuous Flow Matching (CFM) with stochastic interpolant, we consider the stochastic process
+\begin{equation}
+    X_t := X_0 e^{- t } + \sqrt{ 1 - e^{ -2 t }}  Z, \quad Z \in \mathcal{N} \left ( 0, 1 \right ).
+\end{equation}
+We remark the subtle difference between the above, quenched random variable \( Z \) and the formal solution of the OU
+\begin{equation}
+    X_t = X_s e^{- (t-s) } + \sqrt{ 1 - e^{-2 (t-s) }} W_{t-s},  
+\end{equation}
+where \( W_t \) is the standard Wiener. CFM with stochastic interpolant has one realized \( Z \in \mathcal{N} \left ( 0, 1 \right ) \) throughout the trajectory, which is therefore differentiable with respect to time, while the solution of the OU relies on the generic Wiener process \( W_t \), which is non-differentiable with respect to time.  
+
 \appendix
 \section{Tweedie Identity}
-\section{Doob-$h$ theorem}
+\section{Doob-$h$ Transform}
+
+\begin{theorem}[Doob-$h$ theorem]\label{thm:doob-h}
+    Given a Markov stochastic process $X_t$ in a countable, discrete state space $S$, and ordered times $t < t+ \Delta < T$. Given a measurable set $A \subseteq S$, one defines
+    \begin{equation}
+       h_A(x,t) = \mathbb{P}\left\{ X_T \in A \vert X_t = x \right\}. 
+    \end{equation}
+    Then, for every $\left (x_t, t \right )$ such that $ h_A(x_t, t)>0$, 
+    \begin{equation}
+    \mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta} \vert X_t = x_t, X_T \in A \right \} = \mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta} \vert X_t = x_t \right \} \frac{h_A \left ( x_{t+\Delta}, t+ \Delta \right )}{h_A \left ( x_t, t\right )}. 
+    \end{equation}
+    
+\end{theorem}
+\begin{proof}
+    Since $h_A(x_t, t) > 0$, the definition of conditional probability
+    \begin{equation}
+    \mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta} \vert X_t = x_t, X_T \in A \right \} = \frac{\mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta}, X_T \in A \vert X_t = x_t \right\}}{\mathbb{P}\left\{ X_T \in A \vert X_t = x_t \right\}}. \label{eq:conditional}
+    \end{equation}
+    Then,
+    \begin{align}
+     {}& \mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta}, X_T \in A \vert X_t = x_t \right\} \nonumber \\
+    ={}&  \mathbb{P}\left\{ X_T \in A \vert X_{t+\Delta} = x_{t+\Delta}, X_t = x_t \right\}  \mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta} \vert X_t = x_t \right\} \nonumber \\
+    ={}& \mathbb{P}\left\{ X_T \in A \vert X_{t+\Delta} = x_{t+\Delta} \right\}  \mathbb{P}\left\{ X_{t+\Delta} = x_{t+\Delta} \vert X_t = x_t \right\}, 
+    \end{align}
+    due to the Markovian property of the process. Substituting this into Eq.~\eqref{eq:conditional} gives the desired result. 
+    
+    The case $h(x_t,t)=0$ is excluded because conditioning on $\{X_T\in A\}$ given $X_t=x_t$ is then undefined.
+\end{proof}
+\begin{corollary}
+    In continuous state space, the Doob-$h$ transform can be expressed in terms of transition densities. Specifically, if $X_t$ is a Markov process with transition density $p(x_{t+\Delta} \vert x_t)$, then the $h$-transformed transition density is given by
+\begin{equation}
+    p(x_{t+\Delta} \vert x_t, x_T  \in A) = p(x_{t+\Delta} \vert x_t) \frac{h_A(x_{t+\Delta}, t+\Delta)}{h_A(x_t, t)},
+\end{equation}
+where $h_A(x,t) = \mathbb{P}\left\{ X_T \in A \vert X_t = x \right\}$.
+\end{corollary}
+
+\section{Terminal-weighted diffusion processes}
+
+Let us consider a diffusion process $X_t\in \mathbb{R}^1$ governed by the stochastic differential equation
+\begin{equation}
+    \dd X_t = b(X_t, t) \, \dd t + \sigma(X_t, t)\,  \dd W_t,
+\end{equation}
+where $b(X_t, t)$ is the drift term, $\sigma(X_t, t)$ is the diffusion coefficient, and $W_t$ is a standard Wiener process. We are interested in imposing a terminal-weighted path measure, where the path measure is reweighted according to a function of its terminal value, $\widetilde{\mu} \left (X_T \right )$, where $t=T$ is the terminal time. 
+
+For this process, the density of the terminal-weighted path measure can be expressed using a technique similar to the derivation of the Doob-$h$ transform. Specifically, let us write the unweighted marginal density function of the process as $p^0(x_t,t)$, which satisfies the Fokker-Planck equation
+\begin{equation}
+    \frac{\partial p^0(x_t,t)}{\partial t} = -\frac{\partial}{\partial x_t} \left[ b(x_t, t) p^0(x_t,t) \right] + \frac{1}{2} \frac{\partial^2}{\partial x_t^2} \left[ \sigma^2(x_t, t) p^0(x_t,t) \right].
+\end{equation}
+At the terminal time $t=T$, the density is given by the terminal-weighted measure:
+\begin{equation}
+    p^\mu(x_T, T) = \frac{\widetilde{\mu} \left (x_T \right )\, p^0 (x_T, T)}{\int \widetilde{\mu} \left (x'_T \right )\, p^0(x'_T, T) \, \dd x'_T}.
+\end{equation}
+We can define a \textit{normalized} terminal weight by setting
+\begin{equation}
+    \mu \left( x_T \right) = \frac{\widetilde{\mu} \left (x_T, T\right )}{\int \widetilde{\mu} \left (x'_T, T\right )\, p^0(x'_T, T) \, \dd x'_T}.
+\end{equation}
+
+\begin{proposition}
+    The terminal-weighted path measure defines a diffusion process with modified drift and the same diffusion coefficient as the original process.
+\end{proposition}
+\begin{proof}
+    Consider any intermediate time $t < T$ and a test point $x_t \in \mathbb{R}^1$. Denote by $p^0(x_t, x_T; t, T)$ the joint probability density that a path passes through $x_t$ at time $t$ and ends at $x_T$ at time $T$. The terminal-weighted joint density. The weighted density at \( \left ( x_t, t \right ) \) is then 
+    \begin{equation}
+        p^\mu \left ( x_t, t \right )  = \int_{\mathbb{R}} p^0(x_t, x_T; t, T) \, \mu \left ( x_T \right )\, \dd x_T
+    \end{equation} 
+    We factorize the joint density by the conditional probabilities of the paths passing through $x_t$ at time $t$, which gives
+    \begin{equation}
+        p^0(x_t, x_T; t, T) = p^0(x_T \vert x_t; t, T) \, p^0(x_t; t).
+    \end{equation}
+    Substituting this factorization into the expression for $p^\mu(x_t, t)$, we obtain
+    \begin{equation}
+        p^\mu(x_t, t) = p^0(x_t; t)  \int_{\mathbb{R}} p^0(x_T \vert x_t; t, T) \,\mu(x_T)\, \dd x_T.
+    \end{equation}
+    This shows that the intermediate-time density $p^\mu(x_t, t)$ can be expressed as the unweighted density $p^0(x_t; t)$ multiplied by a weighting factor, 
+    \begin{equation}
+        p^\mu(x_t, t) = p^0(x_t, t)\, \mu(x_t, t), \label{eq:weighted_density}
+    \end{equation}
+    where the weighting factor is given by the conditional expectation of the terminal weight $\mu(x_T)$ given the intermediate state $x_t$, 
+    \begin{equation}
+        \mu(x_t, t) := \int_{\mathbb{R}} p^0(x_T \vert x_t; t, T) \, \mu \left ( x_T \right ) \dd x_T = \mathbb{E}\left [\mu \left ( x_T \right )\mid X_t = x_t \right ].
+    \end{equation}
+
+    Importantly, the Kolmogorov Backward Equation prescribes how the conditional density propagates backward in time:
+    \begin{equation}
+        - \frac{\partial}{\partial t} p^0 \left ( x_T \vert x_t; T, t\right ) = b(x_t, t) \frac{ \partial }{ \partial x} p^0 \left ( x_T \vert x_t; T, t\right ) + \frac{1}{2} \sigma^2(x_t, t) \frac{ \partial^2 }{ \partial x^2} p^0 \left ( x_T \vert x_t; T, t\right ).
+    \end{equation}
+    Applying \( \partial/\partial t \) to \( \mu \left ( x_t \right ) \), we obtain the similar backward equation for the time-dependent weights:
+    \begin{equation}
+        -\frac{\partial}{\partial t} \mu \left ( x_t, t \right ) = b(x_t, t) \frac{ \partial }{ \partial x} \mu \left ( x_t, t \right ) + \frac{1}{2} \sigma^2(x_t, t) \frac{ \partial^2 }{ \partial x^2} \mu \left ( x_t, t \right ).
+    \end{equation} 
+
+    We now show that Eq.~\eqref{eq:weighted_density} satisfies the Fokker--Planck Equation. Applying \( \partial / \partial t \) to \( p^\mu \) and use the chain rule:
+    \begin{align}
+        \frac{\partial}{\partial t} p^\mu(x_t, t) ={}& \frac{\partial}{\partial t} \left( p^0(x_t, t) \mu(x_t, t) \right ) = p^0 \left( x_t, t\right) \frac{\partial}{\partial t} \mu(x_t, t) + \mu(x_t, t) \frac{\partial}{\partial t} p^0(x_t, t) \nonumber \\ 
+        ={}& - p^0 \left (x_t, t\right) \left \{ b(x_t, t) \frac{ \partial }{ \partial x_t } \mu \left ( x_t, t \right ) + \frac{1}{2} \sigma^2(x_t, t) \frac{ \partial^2 }{ \partial x_t^2} \mu \left ( x_t, t \right ) \right \} \nonumber \\
+        {}& + \mu(x_t, t) \left \{ -\frac{\partial}{\partial x_t} \left[ b(x_t, t) p^0(x_t,t) \right] + \frac{1}{2} \frac{\partial^2}{\partial x_t^2} \left[ \sigma^2(x_t, t) p^0(x_t,t) \right] \right \}. 
+    \end{align} 
+    The first-order derivative terms can be seen to be \( - \partial_{x_t} \left [ b(x_t, t) \, \mu \left ( x_t \right ) \, p^0 \left (x_t, t \right ) \right ] \). As for the second-order derivative terms, we have
+    \begin{align}
+        {}& -  \frac{1}{2} p^0 \left( x_t, t\right)\, \sigma^2(x_t, t) \frac{ \partial^2 }{ \partial x_t^2} \mu \left ( x_t, t \right ) +   \frac{1}{2} \mu(x_t, t)\, \frac{\partial^2}{\partial x_t^2} \left[ \sigma^2(x_t, t) p^0(x_t,t) \right ] \nonumber \\
+        = {}& \frac{1}{2} p^0 \left( x_t, t\right) \sigma^2(x_t, t) \frac{ \partial^2 }{ \partial x_t^2} \mu \left ( x_t, t \right ) +  \frac{1}{2} \mu(x_t, t)\, \frac{\partial^2}{\partial x_t^2} \left[ \sigma^2(x_t, t) p^0(x_t,t) \right ] \nonumber \\
+        {}& + \left[ \frac{\partial}{\partial x_t } \mu \left( x_t, t \right) \right] \left \{ \frac{\partial}{\partial x_t }  \left [ \sigma^2 \left ( x_t, t \right ) \, p^0 \left( x_t, t\right) \right ] \right \}  \nonumber \\  
+        {}& - \left[ \frac{\partial}{\partial x_t } \mu \left( x_t, t \right) \right] \left \{ \frac{\partial}{\partial x_t } \left [ \sigma^2 \left ( x_t, t \right ) \,p^0 \left( x_t, t\right) \right ] \right \} - p^0 \left( x_t, t\right) \sigma^2(x_t, t) \frac{ \partial^2 }{ \partial x_t^2} \mu \left ( x_t, t \right ) \nonumber \\ 
+        = {}& \frac{1}{2} \frac{\partial^2}{\partial x_t^2} \left [ \sigma^2 \left ( x_t, t \right ) \, p^0 \left ( x_t, t \right ) \, \mu \left ( x_t, t \right ) \right ] - \frac{\partial}{\partial x_t } \left [ \sigma^2 \left ( x_t, t \right ) \, p^0 \left( x_t, t\right) \frac{\partial}{\partial x_t } \mu \left( x_t, t \right) \right ] \nonumber \\
+        = {}& \frac{1}{2} \frac{\partial^2}{\partial x_t^2} \left [ \sigma^2 \left ( x_t, t \right ) \, p^0 \left ( x_t, t \right ) \, \mu \left ( x_t, t \right ) \right ] - \frac{\partial}{\partial x_t } \left [ \sigma^2 \left ( x_t, t \right ) \, p^0 \left( x_t, t\right)  \mu \left( x_t, t \right) \frac{\partial \log \mu }{\partial x_t } \left( x_t, t \right) \right ]
+    \end{align}
+    Therefore, we conclude that $p^\mu \left ( x_t, t \right )$ satisfies the Fokker--Planck Equation, with a $\partial_x \log \mu$-dependent drift term:
+    \begin{subequations}
+    \begin{align}
+        \frac{\partial}{\partial t} p^\mu(x, t) ={}& - \frac{\partial}{\partial x} \left [ b'(x, t) \, p^\mu \left ( x, t \right ) \right ] + \frac{1}{2} \frac{\partial^2}{\partial x^2} \left [ \sigma^2 \left ( x, t \right ) \, p^\mu \left ( x, t \right ) \right ], \\
+        b'\left ( x, t \right ) ={}& b \left ( x, t \right ) + \sigma^2 \left ( x, t \right )\, \frac{\partial \log \mu }{\partial x} \left ( x, t \right ),
+    \end{align}
+    \end{subequations}
+    which, corresponds to the It\^{o} process:
+    \begin{equation}
+        \dd X^\mu _t = b'\left (X^\mu_t, t \right ) \, \dd t + \sigma(X^\mu_t, t)\,  \dd W_t.
+    \end{equation}
+\end{proof}
+
+\begin{corollary}
+    The path law ratio of the original process $X_t$ and the terminal-weighted $X^\mu_t$ is 
+    \begin{equation}
+        \frac{d \mathbb{P}^{\mu}}{d \mathbb{P}} = \mu(X_t, t).
+    \end{equation}
+\end{corollary}
+
+
+
+
+\bibliographystyle{unsrt}
+\bibliography{ref}
+
+
 \end{document}
