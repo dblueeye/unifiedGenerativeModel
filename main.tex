@@ -292,47 +292,78 @@ We can define a \textit{normalized} terminal weight by setting
 \end{proof}
 
 \begin{corollary}
-    The path law ratio of the original process $X_t$ and the terminal-weighted $X^\mu_t$ is 
+    The path law ratio of the original process $X_s$, $s \in \left [ 0, t \right ]$, and the terminal-weighted $X^\mu_t$ is 
     \begin{equation}
-        \frac{d \mathbb{P}^{\mu}}{d \mathbb{P}} = \mu(X_t, t).
+        \left. \frac{d \mathbb{P}^{\mu}}{d \mathbb{P}} \right \vert_{ \left[ X_s \right]_{s \in \left[0,T\right]} } = \mu(X_T  ).
     \end{equation}
 \end{corollary}
 
 \section{Conditional Flow Matching}
 
-We state the marginal-preservation principle underlying conditional
-flow matching and rectified flow. A differentiable random interpolation
-induces a velocity field by conditional expectation. This field satisfies
-the continuity equation for the interpolation's marginal laws.
-Under additional regularity assumptions, its deterministic flow
-reproduces these marginals.
+For completeness, we include the core statements and proofs underpinning Conditional Flow Matching (CFM) \cite{}. The understanding of CFM has been progressively more general from the initial, rather superficial statements about diffusion models that is relatively restricted by the Gaussian family of noisification \cite{}, over to slightly more general Stochastic Interpolant \cite{} and Rectified Flow \cite{}. Here, the statement and proof combines Stochastic Interpolant and Rectified Flow. We remark the distinctions between our statement to these methods at the end of this section.
 
-\begin{theorem}[Marginal preservation by conditional velocity]
-Let $(X_t)_{t\in[0,1]}$ be an $\mathbb{R}^d$-valued, jointly measurable
-random process with almost surely absolutely continuous sample paths.
-Suppose its almost-everywhere time derivative $\dot X_t$ is jointly
-measurable and satisfies
-\[
-    \mathbb{E}\int_0^1 \|\dot X_t\|\,dt < \infty.
-\]
+\begin{theorem}[Marginal preservation by conditional velocity] Let \( \left (X_t \right )_{t \in \left [ 0, T \right ]} \)  be an \( \mathbb{R}^d \)-valued random process defined on a probability space \( \left ( \Omega, \mathcal{F}, \mathbb{P} \right ) \). Assuming that with probability one (almost surely), the realized sample paths \( X_t \left ( \omega \right ) \), \( \omega \in \Omega \), are absolutely continuous in time \( t \). Then, by absolute continuity, \( \dot{X}_t \) exists and is jointly measurable, satisfying 
+\begin{equation}
+    \mathbb{E}\int_0^T \left \vert \dot X_t \right \vert \,dt < \infty.
+\end{equation} 
 Let
-\[
+\begin{equation}
+    \mu := \operatorname{Law} \left ( \left[ X_t \right]_{t \in \left[ 0, T \right]} \right ),\quad \mu_t := \operatorname{Law} \left ( X_t  \right ),
+\end{equation}
+and define
+\begin{equation}
+    u \left ( x, t \right ) = \mathbb{E}_\mu \left [ \dot{X}_t \mid X_t = x \right ].
+\end{equation}
+Then, the marginal distribution satisfies the continuity in the weak sense: for every test function\footnote{\(C^1_c\) denotes the space of once-continuously differentiable functions with compact support.} \( \varphi \in C^1_c \left ( \mathbb{R}^d \right ) \) and every \( t \in \left [0, T \right ] \), 
+\begin{equation}
+    \int_{ \mathbb{R}^d } \varphi \left ( x \right ) \frac{\partial}{\partial t} \mu_t \left ( \dd x \right ) = - \int_{ \mathbb{R}^d }  \varphi \left ( x \right )  \nabla_x \cdot \left [ u \left ( x, s \right )  \mu_t \left ( \dd x \right ) \right ]. \label{eq:weakLiouville}
+\end{equation}
+\end{theorem}
+\begin{proof}
+    Because $X_t$ is absolutely continuous, for a sample path $x_t$, by chain rule,
+    \begin{equation}
+        \frac{\dd}{\dd t} \varphi \left ( x_t \right ) = \nabla_x \varphi \left ( x_s \right ) \cdot \dot{x}_t.
+    \end{equation}
+    Taking expectation value over the path measure \( \mu \), conditioned on \( X_t = x_t \) leads  to
+    \begin{equation}
+        \frac{\dd}{\dd t} \mathbb{E}_{\left [x_t \right ] \sim \mu } \left [ \varphi \left ( x_t \right ) \mid x_t \right ] = \mathbb{E}_{ \left [x_t \right ] \sim \mu } \left [ \frac{\dd}{\dd t} \varphi \left ( x_t \right ) \mid x_t \right ] = \mathbb{E}_{ \left [x_t \right ] \sim \mu } \left [ \left ( \nabla_x \varphi \left ( x_t \right )\right ) \cdot \dot{x}_t \mid x_t \right ].
+    \end{equation}
+    However, using the law of the total expectation, the above equation can be rewritten as
+    \begin{equation}
+        \frac{\dd}{\dd t} \mathbb{E}_{x_t\sim \mu_t } \left [ \varphi \left ( x_t \right ) \right ] = \mathbb{E}_{ x_t \sim \mu_t } \left [ \left ( \nabla_x \varphi \left ( x_t \right )\right ) \cdot \mathbb{E}_{\left [x_t \right ] \sim \mu } \left [ \dot{x}_t \mid x_t \right ] \right ].
+    \end{equation}
+    Performing an integration by parts, 
+    \begin{align}
+        \int_{ \mathbb{R}^d } \varphi \left ( x \right ) \frac{\partial}{\partial t} \mu_t \left ( \dd x \right ) = {}& \frac{\dd}{\dd t} \mathbb{E}_{x_t\sim \mu_t } \left [ \varphi \left ( x_t \right ) \right ] \nonumber \\
+        ={}& \mathbb{E}_{ x_t \sim \mu_t } \left [ \left ( \nabla_x \varphi \left ( x_t \right )\right ) \cdot \mathbb{E}_{\left [x_t \right ] \sim \mu } \left [ \dot{x}_t \mid x_t \right ] \right ] \nonumber \\
+        ={}&  \int_{ \mathbb{R}^d } \left [ \nabla_x \cdot \varphi \left ( x \right ) \right ]  u \left ( x, s \right )  \mu_s \left ( \dd x \right ) \nonumber \\
+        ={}&  - \int_{ \mathbb{R}^d }  \varphi \left ( x \right )  \nabla_x \cdot  \left [ u \left ( x, s \right )  \mu_s \left ( \dd x \right ) \right ], 
+    \end{align}
+    we obtain the desired result Eq.~\eqref{eq:weakLiouville}, which indicates that a weak version of the Liouville equation 
+    \begin{equation}
+        \frac{\partial}{\partial t} \mu_t = - \nabla_x \left [ u \left ( x, s \right )  \mu_s \left ( \dd x \right ) \right ].
+    \end{equation}
+\end{proof}
+\section{Conditional Flow Matching}
+\begin{theorem}
+Let
+\begin{equation}
     \mu_t := \operatorname{Law}(X_t),
     \qquad
     (X_0,X_1)\sim\mathbb{P}_{0,1}.
-\]
+\end{equation}
 Choose a jointly measurable conditional velocity field
-\[
+\begin{equation}
     u(x,t) := \mathbb{E}[\dot X_t\mid X_t=x].
-\]
+\end{equation}
 Here this identity is understood for almost every $t$ and
 $\mu_t$-almost every $x$.
 
 Then $(\mu_t)_{t\in[0,1]}$ satisfies the continuity equation
-\[
+\begin{equation}
     \partial_t\mu_t+\nabla_x\cdot(u\mu_t)=0
-\]
-in the weak sense: for every $\varphi\in C_c^1r(\mathbb{R}^d)$
+\end{equation}
+in the weak sense: for every $\varphi\in C_c^1(\mathbb{R}^d)$
 and every $t\in[0,1]$,
 \begin{equation}
     \int_{\mathbb{R}^d}\varphi(x)\,\mu_t(dx)
@@ -346,41 +377,41 @@ and every $t\in[0,1]$,
 
 Suppose, additionally, that $u$ admits a representative in
 $C^1([0,1]\times\mathbb{R}^d;\mathbb{R}^d)$ such that
-\[
+\begin{equation}
     \sup_{t\in[0,1],\,x\in\mathbb{R}^d}
         \|D_xu(x,t)\| < \infty.
-\]
+\end{equation}
 Then the ODE
-\[
+\begin{equation}
     \frac{d}{dt}\Phi_t(x)=u(\Phi_t(x),t),
     \qquad \Phi_0(x)=x,
-\]
+\end{equation}
 defines a unique global flow on $[0,1]$, and
-\[
+\begin{equation}
     (\Phi_t)_\#\mu_0=\mu_t
     \qquad\text{for every }t\in[0,1].
-\]
+\end{equation}
 In particular,
-\[
+\begin{equation}
     (\Phi_1)_\#\operatorname{Law}(X_0)
     =
     \operatorname{Law}(X_1).
-\]
+\end{equation}
 \end{theorem}
 
 \begin{proof}
 For $\varphi\in C_c^\infty(\mathbb{R}^d)$, the chain rule along
 the absolutely continuous sample paths gives
-\[
+\begin{equation}
     \varphi(X_t)-\varphi(X_0)
     =
     \int_0^t
         \nabla\varphi(X_s)\cdot\dot X_s\,ds
     \qquad\text{almost surely}.
-\]
+\end{equation}
 Since $\nabla\varphi$ is bounded, the integrability assumption
 allows us to exchange expectation and time integration:
-\[
+\begin{equation}
     \mathbb{E}[\varphi(X_t)]
     -
     \mathbb{E}[\varphi(X_0)]
@@ -389,7 +420,7 @@ allows us to exchange expectation and time integration:
         \mathbb{E}[
             \nabla\varphi(X_s)\cdot\dot X_s
         ]\,ds.
-\]
+\end{equation}
 For almost every $s$, the defining property of conditional
 expectation yields
 \begin{align*}
@@ -407,13 +438,13 @@ expectation yields
 \end{align*}
 This proves \eqref{eq:conditional-velocity-weak}. Notice also that
 conditional Jensen's inequality gives
-\[
+\begin{equation}
     \int_0^1\int_{\mathbb{R}^d}
         \|u(x,s)\|\,\mu_s(dx)\,ds
     \le
     \mathbb{E}\int_0^1\|\dot X_s\|\,ds
     <\infty.
-\]
+\end{equation}
 
 We now establish marginal preservation under the additional
 regularity assumption. The bounded spatial derivative makes
@@ -426,16 +457,16 @@ and backward in time.
 Write $\Phi_{s,t}(x)$ for the position at time $t$ of the ODE
 solution that equals $x$ at time $s$. Fix $t\in[0,1]$ and
 $\varphi\in C_c^1(\mathbb{R}^d)$, and define
-\[
+\begin{equation}
     \psi(x,s):=\varphi(\Phi_{s,t}(x)),
     \qquad 0\le s\le t.
-\]
+\end{equation}
 This function satisfies the backward transport equation
-\[
+\begin{equation}
     \partial_s\psi(x,s)
     +u(x,s)\cdot\nabla_x\psi(x,s)=0,
     \qquad \psi(x,t)=\varphi(x).
-\]
+\end{equation}
 It is continuously differentiable, and its spatial supports
 lie in a common compact set for $s\in[0,t]$.
 
@@ -459,11 +490,11 @@ and conditioning on $X_s$ therefore gives
     =0.
 \end{align*}
 Hence
-\[
+\begin{equation}
     \mathbb{E}[\varphi(X_t)]
     =
     \mathbb{E}[\varphi(\Phi_{0,t}(X_0))].
-\]
+\end{equation}
 Since this holds for every compactly supported smooth test
 function, $\mu_t=(\Phi_{0,t})_\#\mu_0$, as claimed.
 \end{proof}
@@ -471,9 +502,9 @@ function, $\mu_t=(\Phi_{0,t})_\#\mu_0$, as claimed.
 \begin{remark}
 No density assumption is needed. If $\mu_t$ has a density $p_t$,
 then the weak continuity equation can be written as
-\[
+\begin{equation}
     \partial_t p_t+\nabla_x\cdot(u p_t)=0
-\]
+\end{equation}
 in the distributional sense, and pointwise whenever the density
 and flux have sufficient regularity.
 
@@ -483,13 +514,13 @@ or their endpoint coupling $\mathbb{P}_{0,1}$.
 \end{remark}
 
 For the linear interpolation
-\[
+\begin{equation}
     X_t=(1-t)X_0+tX_1,
-\]
+\end{equation}
 the conditional velocity becomes
-\[
+\begin{equation}
     u(x,t)=\mathbb{E}[X_1-X_0\mid X_t=x].
-\]
+\end{equation}
 This is the velocity field used in rectified flow. The
 integrability condition holds whenever
 $\mathbb{E}\|X_1-X_0\|<\infty$; the additional regularity
